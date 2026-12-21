@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <title>오답노트 — 틀린 문제를 내 것으로</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: light;
+      --ink: #20231f;
+      --muted: #898b84;
+      --line: #eae9e3;
+      --paper: #fff;
+      --canvas: #f7f6f2;
+      --green: #466c4b;
+      --green-pale: #eaf0e8;
+      --orange: #e98553;
+      --orange-pale: #fff0e8;
+      --yellow: #f1c96a;
+      --shadow: 0 16px 42px rgba(48, 48, 39, .07);
+      font-family: "DM Sans", "Noto Sans KR", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { position: sticky; top: 0; height: 100vh; padding: 31px 19px 22px; background: #fff; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; margin-bottom: 48px; }
+    .brand-mark { width: 35px; height: 35px; border-radius: 12px; display: grid; place-items: center; background: var(--green); color: white; font-size: 19px; font-weight: 800; transform: rotate(-5deg); }
+    .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -.6px; }
+    .brand-caption { margin-top: 2px; color: var(--muted); font-size: 10px; letter-spacing: .3px; }
+    .nav-label { padding: 0 12px; margin-bottom: 10px; color: #a4a59e; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+    .nav { display: grid; gap: 5px; }
+    .nav-item { width: 100%; padding: 12px 13px; display: flex; align-items: center; gap: 12px; color: #777a72; border: 0; border-radius: 10px; background: transparent; text-align: left; font-size: 13px; font-weight: 600; transition: .18s ease; }
+    .nav-item:hover { background: #f7f7f3; color: var(--ink); }
+    .nav-item.active { background: var(--green-pale); color: var(--green); }
+    .nav-icon { width: 18px; text-align: center; font-size: 16px; }
+    .nav-count { margin-left: auto; font-size: 11px; color: #999b94; }
+    .sidebar-bottom { margin-top: auto; }
+    .streak-card { padding: 16px; border-radius: 14px; background: #f8f6ef; }
+    .streak-top { display: flex; justify-content: space-between; align-items: center; }
+    .streak-title { font-size: 11px; color: #77766d; font-weight: 600; }
+    .streak-number { margin-top: 8px; font-size: 21px; font-weight: 800; }
+    .streak-number span { font-size: 12px; color: #838177; font-weight: 500; }
+    .streak-dots { display: flex; justify-content: space-between; margin-top: 14px; }
+    .streak-day { display: grid; justify-items: center; gap: 5px; color: #9a998f; font-size: 9px; }
+    .streak-dot { width: 17px; height: 17px; display: grid; place-items: center; border-radius: 50%; background: #e9e6db; color: transparent; font-size: 9px; }
+    .streak-dot.done { background: var(--yellow); color: #705720; }
+    .profile { display: flex; align-items: center; gap: 10px; padding: 18px 8px 0; }
+    .avatar { width: 33px; height: 33px; display: grid; place-items: center; border-radius: 50%; background: #f7d8c6; font-size: 15px; }
+    .profile-name { font-size: 11px; font-weight: 700; }
+    .profile-sub { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .main { min-width: 0; max-width: 1440px; width: 100%; margin: 0 auto; padding: 32px clamp(24px, 5vw, 72px) 60px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 35px; }
+    .breadcrumbs { color: #a3a39c; font-size: 11px; }
+    .top-actions { display: flex; align-items: center; gap: 14px; }
+    .date-label { color: #777a72; font-size: 11px; }
+    .add-button, .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border: 0; border-radius: 9px; color: white; background: var(--green); font-size: 12px; font-weight: 700; transition: .18s ease; }
+    .add-button:hover, .primary-button:hover { background: #36583b; transform: translateY(-1px); }
+    .welcome { display: flex; justify-content: space-between; align-items: flex-end; gap: 25px; margin-bottom: 27px; }
+    .eyebrow { margin-bottom: 9px; color: var(--orange); font-size: 10px; font-weight: 700; letter-spacing: 1.25px; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(24px, 3vw, 31px); letter-spacing: -1.2px; line-height: 1.35; }
+    .welcome p { margin: 8px 0 0; color: #85867e; font-size: 12px; }
+    .goal-badge { flex: 0 0 auto; padding: 9px 12px; border: 1px solid #e8e5da; border-radius: 9px; color: #77766d; background: #fbfaf6; font-size: 10px; }
+    .goal-badge strong { color: var(--green); }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-card { min-height: 113px; padding: 17px 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); }
+    .stat-head { display: flex; align-items: center; justify-content: space-between; color: #85877f; font-size: 10px; }
+    .stat-icon { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; background: #f4f3ee; font-size: 12px; }
+    .stat-value { margin-top: 12px; font-size: 25px; line-height: 1; font-weight: 700; letter-spacing: -.8px; }
+    .stat-value small { margin-left: 4px; color: #989991; font-size: 10px; font-weight: 500; letter-spacing: 0; }
+    .stat-note { margin-top: 7px; color: #a0a199; font-size: 9px; }
+    .stat-note .positive { color: var(--green); font-weight: 700; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, .85fr); gap: 18px; align-items: start; }
+    .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; padding: 19px 20px 14px; }
+    .panel-title { font-size: 13px; font-weight: 700; }
+    .panel-subtitle { margin-top: 4px; color: #a0a199; font-size: 10px; }
+    .text-button { padding: 4px 0; border: 0; color: var(--green); background: transparent; font-size: 10px; font-weight: 700; }
+    .question-list { padding: 0 12px 9px; }
+    .question-row { padding: 14px 9px; display: flex; justify-content: space-between; align-items: center; gap: 14px; border-top: 1px solid #f1f0eb; }
+    .question-info { min-width: 0; }
+    .question-meta { display: flex; gap: 7px; align-items: center; margin-bottom: 6px; }
+    .tag { padding: 4px 7px; border-radius: 5px; color: #647d65; background: #edf2eb; font-size: 9px; font-weight: 600; }
+    .tag.orange { color: #bd714d; background: #fff0e8; }
+    .question-date { color: #aaa9a1; font-size: 9px; }
+    .question-text { overflow: hidden; color: #383a35; font-size: 11px; line-height: 1.55; text-overflow: ellipsis; white-space: nowrap; }
+    .row-arrow { border: 0; color: #b6b6ae; background: transparent; font-size: 16px; }
+    .review-panel { overflow: hidden; background: #f3f5ef; border-color: #edf0e9; }
+    .review-top { padding: 18px 18px 8px; display: flex; align-items: center; justify-content: space-between; color: #6e7667; font-size: 10px; }
+    .review-card { padding: 10px 19px 20px; }
+    .review-count { color: #9c9f96; font-size: 10px; }
+    .review-big { margin-top: 2px; font-size: 31px; font-weight: 700; letter-spacing: -1px; }
+    .review-copy { margin-top: 4px; color: #83877c; font-size: 10px; line-height: 1.6; }
+    .review-progress { height: 5px; margin: 15px 0 16px; overflow: hidden; border-radius: 9px; background: #e1e6dc; }
+    .review-progress span { display: block; height: 100%; border-radius: inherit; background: #79916f; transition: width .3s ease; }
+    .review-start { width: 100%; padding: 10px; border: 0; border-radius: 8px; color: white; background: var(--green); font-size: 10px; font-weight: 700; }
+    .review-start:disabled { cursor: default; opacity: .48; }
+    .tip-card { margin-top: 14px; padding: 15px 16px; border-radius: 12px; color: #7c6a45; background: #fff7e6; }
+    .tip-title { display: flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 700; }
+    .tip-card p { margin: 7px 0 0; color: #94876a; font-size: 9px; line-height: 1.7; }
+    .section-heading { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px; }
+    .section-heading h1 { font-size: 26px; }
+    .list-toolbar { display: flex; gap: 9px; margin-bottom: 14px; }
+    .search-wrap { position: relative; flex: 1; }
+    .search-wrap span { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: #a2a39b; }
+    .search-input, .select-input { width: 100%; min-height: 39px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; outline: none; color: var(--ink); background: white; font-size: 11px; }
+    .search-input { padding-left: 34px; }
+    .search-input:focus, .select-input:focus, .form-control:focus { border-color: #9aaf98; box-shadow: 0 0 0 3px rgba(70, 108, 75, .08); }
+    .select-input { width: auto; min-width: 126px; }
+    .collection-list { padding: 0 18px; }
+    .collection-list .question-row { padding: 17px 3px; }
+    .collection-list .question-text { font-size: 12px; white-space: normal; }
+    .question-extra { margin-top: 5px; color: #979991; font-size: 10px; }
+    .empty-state { padding: 42px 15px; color: #999b94; text-align: center; font-size: 12px; }
+    .empty-state strong { display: block; margin-bottom: 7px; color: #565950; font-size: 14px; }
+    .schedule-list { padding: 0 19px 18px; }
+    .schedule-row { padding: 13px 0; display: flex; justify-content: space-between; gap: 15px; border-top: 1px solid #f1f0eb; }
+    .schedule-date { flex: 0 0 63px; color: #81847b; font-size: 10px; }
+    .schedule-date strong { display: block; margin-bottom: 3px; color: var(--ink); font-size: 11px; }
+    .schedule-question { flex: 1; color: #5f625b; font-size: 10px; line-height: 1.6; }
+    .schedule-subject { color: #999b94; font-size: 9px; }
+    .modal-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(31, 35, 29, .42); backdrop-filter: blur(3px); }
+    .modal { width: min(100%, 520px); max-height: min(92vh, 750px); overflow: auto; border-radius: 16px; background: white; box-shadow: 0 24px 80px rgba(0, 0, 0, .2); }
+    .modal-head { padding: 21px 23px 15px; display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid var(--line); }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-hint { margin-top: 5px; color: #979991; font-size: 10px; }
+    .close-button { width: 29px; height: 29px; border: 0; border-radius: 8px; color: #85877f; background: #f5f5f1; font-size: 18px; }
+    .form { padding: 19px 23px 22px; }
+    .form-field { margin-bottom: 14px; }
+    .form-field label { display: block; margin-bottom: 7px; color: #555850; font-size: 10px; font-weight: 700; }
+    .form-control { width: 100%; padding: 10px 11px; border: 1px solid #e7e7e1; border-radius: 8px; outline: none; color: var(--ink); background: #fff; font-size: 11px; transition: .16s; }
+    textarea.form-control { min-height: 78px; resize: vertical; line-height: 1.6; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .secondary-button { padding: 10px 15px; border: 1px solid var(--line); border-radius: 8px; color: #676a62; background: white; font-size: 11px; font-weight: 600; }
+    .review-modal { width: min(100%, 580px); }
+    .review-session-top { padding: 20px 23px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #efefe9; }
+    .review-session-label { color: #81847b; font-size: 10px; }
+    .review-session-count { color: var(--green); font-size: 11px; font-weight: 700; }
+    .review-session-body { padding: 24px; }
+    .review-question { margin: 13px 0 23px; font-size: 17px; font-weight: 600; line-height: 1.7; letter-spacing: -.3px; }
+    .answer-box { padding: 15px 16px; border-radius: 10px; background: #f3f5ef; }
+    .answer-label { margin-bottom: 7px; color: var(--green); font-size: 9px; font-weight: 700; }
+    .answer-text { color: #464a41; font-size: 12px; line-height: 1.7; }
+    .explanation { margin-top: 12px; padding-top: 11px; border-top: 1px solid #e4e9df; color: #797d73; font-size: 10px; line-height: 1.7; }
+    .review-actions { display: flex; gap: 9px; margin-top: 19px; }
+    .review-actions button { flex: 1; padding: 12px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+    .again-button { border: 1px solid #f0d7c7; color: #b56d4c; background: #fff6f0; }
+    .got-it-button { border: 0; color: white; background: var(--green); }
+    .review-complete { padding: 40px 25px; text-align: center; }
+    .complete-icon { width: 56px; height: 56px; margin: 0 auto 15px; display: grid; place-items: center; border-radius: 50%; color: var(--green); background: var(--green-pale); font-size: 25px; }
+    .review-complete h2 { margin: 0; font-size: 20px; }
+    .review-complete p { margin: 8px 0 22px; color: #8b8d85; font-size: 11px; }
+    .toast { position: fixed; z-index: 40; right: 24px; bottom: 24px; padding: 12px 17px; border-radius: 9px; color: white; background: #293a2b; box-shadow: var(--shadow); font-size: 11px; animation: toast-in .22s ease-out; }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 205px minmax(0, 1fr); }
+      .main { padding-right: 28px; padding-left: 28px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .review-panel { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
+      .review-top { grid-column: 1 / -1; }
+      .review-card { padding-top: 0; }
+      .tip-card { margin: 0 16px 14px 0; }
+    }
+    @media (max-width: 650px) {
+      .app { display: block; padding-bottom: 65px; }
+      .sidebar { position: fixed; z-index: 10; inset: auto 0 0; width: 100%; height: 61px; padding: 5px 8px; flex-direction: row; border-top: 1px solid var(--line); border-right: 0; }
+      .brand, .nav-label, .sidebar-bottom { display: none; }
+      .nav { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+      .nav-item { justify-content: center; gap: 6px; padding: 9px 4px; font-size: 10px; }
+      .nav-icon { font-size: 15px; }
+      .nav-count { margin-left: 0; }
+      .main { padding: 21px 17px 35px; }
+      .topbar { margin-bottom: 25px; }
+      .date-label { display: none; }
+      .welcome { align-items: flex-start; }
+      .goal-badge { display: none; }
+      .stats { gap: 9px; }
+      .stat-card { min-height: 103px; padding: 13px; }
+      .stat-value { font-size: 22px; }
+      .panel-head { padding-right: 15px; padding-left: 15px; }
+      .question-list { padding-right: 9px; padding-left: 9px; }
+      .review-panel { display: block; }
+      .review-top { padding-bottom: 6px; }
+      .review-card { padding: 6px 18px 18px; }
+      .tip-card { margin: 0 14px 14px; }
+      .list-toolbar { flex-wrap: wrap; }
+      .search-wrap { flex: 1 1 100%; }
+      .select-input { flex: 1; }
+      .section-heading { align-items: flex-start; }
+      .form-row { grid-template-columns: 1fr; gap: 0; }
+      .review-session-body { padding: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">오</div>
+        <div><div class="brand-name">오답노트</div><div class="brand-caption">YOUR SECOND CHANCE</div></div>
+      </div>
+      <div class="nav-label">학습 공간</div>
+      <nav class="nav" aria-label="주 메뉴">
+        <button class="nav-item active" data-view="home"><span class="nav-icon">⌂</span>대시보드</button>
+        <button class="nav-item" data-view="notes"><span class="nav-icon">▤</span>내 오답노트 <span class="nav-count" id="nav-note-count">0</span></button>
+        <button class="nav-item" data-view="review"><span class="nav-icon">◷</span>복습하기 <span class="nav-count" id="nav-due-count">0</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="streak-card">
+          <div class="streak-top"><div class="streak-title">이번 주 학습 기록</div><span>✦</span></div>
+          <div class="streak-number" id="streak-total">0 <span>일 연속 학습</span></div>
+          <div class="streak-dots" id="streak-days"></div>
+        </div>
+        <div class="profile"><div class="avatar">🌱</div><div><div class="profile-name">꾸준한 수험생</div><div class="profile-sub">오늘도 한 문제씩</div></div></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumbs">나의 학습 공간 <span style="padding:0 6px;color:#c4c4bd">/</span> <span id="breadcrumb-current">대시보드</span></div>
+        <div class="top-actions"><span class="date-label" id="today-label"></span><button class="add-button" id="add-open"><span style="font-size:16px;line-height:12px">+</span> 오답 기록</button></div>
+      </header>
+      <div id="view-root"></div>
+    </main>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+  <script>
+    const STORAGE_KEY = "odapnote.questions.v1";
+    const SUBJECTS = ["한국사", "컴퓨터 일반", "정보보안", "영어", "기타"];
+    const day = (offset) => {
+      const date = new Date();
+      date.setHours(0, 0, 0, 0);
+      date.setDate(date.getDate() + offset);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const dateOfMonth = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${dateOfMonth}`;
+    };
+    const seedQuestions = [
+      { id: "seed-1", subject: "한국사", chapter: "조선 후기", question: "영조와 정조의 탕평책이 추구한 정치적 목표는 무엇인가요?", answer: "붕당 간의 세력 균형을 통해 왕권을 강화하고 정국을 안정시키는 것입니다.", explanation: "영조는 완론 탕평, 정조는 준론 탕평을 추진했으며 규장각 설치와 장용영 강화를 통해 왕권을 뒷받침했습니다.", createdAt: day(-1), nextReview: day(0), reviewed: 0, correct: 0, reviewDates: [] },
+      { id: "seed-2", subject: "정보보안", chapter: "암호학", question: "대칭키 암호와 공개키 암호의 가장 큰 차이는 무엇인가요?", answer: "대칭키는 암·복호화에 같은 키를 사용하고, 공개키 암호는 공개키와 개인키 한 쌍을 사용합니다.", explanation: "대칭키는 빠르지만 키 분배가 어렵고, 공개키 방식은 키 분배와 전자서명에 유리하지만 상대적으로 느립니다.", createdAt: day(-2), nextReview: day(0), reviewed: 1, correct: 0, reviewDates: [] },
+      { id: "seed-3", subject: "컴퓨터 일반", chapter: "운영체제", question: "프로세스와 스레드의 차이를 설명해 보세요.", answer: "프로세스는 독립된 메모리 공간을 가진 실행 단위이고, 스레드는 프로세스 내에서 자원을 공유하는 실행 흐름입니다.", explanation: "스레드는 생성과 문맥 교환 비용이 적지만, 공유 자원에 대한 동기화가 필요합니다.", createdAt: day(-3), nextReview: day(0), reviewed: 2, correct: 1, reviewDates: [] },
+      { id: "seed-4", subject: "영어", chapter: "문법", question: "가정법 과거완료 문장의 기본 형태는 무엇인가요?", answer: "If + 주어 + had + 과거분사, 주어 + would/could have + 과거분사 형태입니다.", explanation: "과거 사실과 반대되는 가정을 표현하며, If I had known, I would have helped you.처럼 씁니다.", createdAt: day(-4), nextReview: day(1), reviewed: 2, correct: 1, reviewDates: [] },
+      { id: "seed-5", subject: "정보보안", chapter: "네트워크 보안", question: "스니핑 공격을 방지하기 위한 대표적인 방법 한 가지를 말해 보세요.", answer: "통신 구간을 TLS/HTTPS로 암호화해 패킷을 가로채더라도 내용을 읽지 못하게 합니다.", explanation: "암호화 외에도 스위치 기반 네트워크, 안전한 무선 설정, 인증서 검증 등이 도움이 됩니다.", createdAt: day(-5), nextReview: day(2), reviewed: 3, correct: 2, reviewDates: [] }
+    ];
+    function loadQuestions() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return seedQuestions;
+        const parsed = JSON.parse(saved);
+        if (!Array.isArray(parsed)) throw new Error("저장된 오답 데이터 형식이 올바르지 않습니다.");
+        return parsed;
+      } catch (error) {
+        console.error("오답 데이터를 불러오지 못했습니다.", error);
+        return seedQuestions;
+      }
+    }
+    let questions = loadQuestions();
+    let currentView = "home";
+    let searchTerm = "";
+    let subjectFilter = "전체 과목";
+    let reviewQueue = [];
+    let reviewIndex = 0;
+    let answerVisible = false;
+    let toastTimer;
+    const root = document.getElementById("view-root");
+    const modalRoot = document.getElementById("modal-root");
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    const prettyDate = (value, options = { month: "long", day: "numeric" }) => new Intl.DateTimeFormat("ko-KR", options).format(new Date(`${value}T00:00:00`));
+    const dueQuestions = () => questions.filter((item) => item.nextReview <= day(0));
+    function saveQuestions() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+        return true;
+      }
+      catch (error) {
+        console.error("오답 데이터를 저장하지 못했습니다.", error);
+        showToast("저장 공간이 부족해 변경 사항을 저장하지 못했어요.");
+        return false;
+      }
+    }
+    function showToast(message) {
+      const host = document.getElementById("toast-root");
+      host.innerHTML = `<div class="toast">${escapeHtml(message)}</div>`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { host.innerHTML = ""; }, 2600);
+    }
+    function renderSidebar() {
+      document.getElementById("nav-note-count").textContent = questions.length;
+      document.getElementById("nav-due-count").textContent = dueQuestions().length;
+      document.getElementById("today-label").textContent = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "short" }).format(new Date());
+      const days = ["월", "화", "수", "목", "금", "토", "일"];
+      const todayIndex = (new Date().getDay() + 6) % 7;
+      const activeDays = new Set(questions.flatMap((item) => item.reviewDates || []));
+      const streakRoot = document.getElementById("streak-days");
+      streakRoot.innerHTML = days.map((name, index) => {
+        const active = activeDays.has(day(index - todayIndex));
+        return `<div class="streak-day"><span>${name}</span><span class="streak-dot ${active ? "done" : ""}">${active ? "✓" : ""}</span></div>`;
+      }).join("");
+      let streak = 0;
+      let offset = activeDays.has(day(0)) ? 0 : -1;
+      while (activeDays.has(day(offset))) { streak++; offset--; }
+      document.getElementById("streak-total").innerHTML = `${streak} <span>일 연속 학습</span>`;
+    }
+    function questionRow(item, detailed = false) {
+      const content = detailed
+        ? `<div class="question-text">${escapeHtml(item.question)}</div><div class="question-extra">${escapeHtml(item.chapter || "단원 미지정")} · ${escapeHtml(item.answer)}</div>`
+        : `<div class="question-text">${escapeHtml(item.question)}</div>`;
+      return `<div class="question-row" data-question-id="${escapeHtml(item.id)}">
+        <div class="question-info"><div class="question-meta"><span class="tag">${escapeHtml(item.subject)}</span><span class="question-date">${prettyDate(item.createdAt)}</span></div>${content}</div>
+        <button class="row-arrow" data-action="review-single" data-id="${escapeHtml(item.id)}" aria-label="문제 복습">›</button>
+      </div>`;
+    }
+    function renderHome() {
+      const due = dueQuestions().length;
+      const todayCount = questions.filter((item) => item.lastReviewedAt === day(0)).length;
+      const reviewed = questions.reduce((sum, item) => sum + item.reviewed, 0);
+      const accuracy = reviewed ? Math.round(questions.reduce((sum, item) => sum + item.correct, 0) / reviewed * 100) : 0;
+      const recent = [...questions].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
+      root.innerHTML = `
+        <section class="welcome"><div><div class="eyebrow">오늘도 한 걸음, 확실하게</div><h1>틀린 문제는<br>성장의 힌트예요<span style="color:var(--orange)">.</span></h1><p>기록하고, 다시 풀고, 완전히 내 것으로 만들어 보세요.</p></div><div class="goal-badge">오늘의 목표&nbsp; <strong>${Math.min(todayCount, 5)} / 5 문제 복습</strong></div></section>
+        <section class="stats" aria-label="학습 통계">
+          <article class="stat-card"><div class="stat-head"><span>전체 오답</span><span class="stat-icon">▤</span></div><div class="stat-value">${questions.length}<small>문제</small></div><div class="stat-note">차곡차곡 쌓이는 나의 자산</div></article>
+          <article class="stat-card"><div class="stat-head"><span>오늘 복습</span><span class="stat-icon">↗</span></div><div class="stat-value">${todayCount}<small>문제</small></div><div class="stat-note"><span class="positive">${reviewed}회 누적 복습</span></div></article>
+          <article class="stat-card"><div class="stat-head"><span>복습 예정</span><span class="stat-icon">◷</span></div><div class="stat-value">${due}<small>문제</small></div><div class="stat-note">오늘 복습하면 좋은 문제</div></article>
+          <article class="stat-card"><div class="stat-head"><span>정답률</span><span class="stat-icon">◎</span></div><div class="stat-value">${accuracy}<small>%</small></div><div class="stat-note">복습 문제 기준</div></article>
+        </section>
+        <section class="dashboard-grid">
+          <article class="panel"><div class="panel-head"><div><div class="panel-title">최근 오답 노트</div><div class="panel-subtitle">다시 보면 더 오래 기억나요</div></div><button class="text-button" data-view="notes">전체 보기 →</button></div>
+            <div class="question-list">${recent.length ? recent.map((item) => questionRow(item)).join("") : `<div class="empty-state"><strong>아직 기록한 오답이 없어요</strong>틀린 문제를 추가해 첫 복습을 시작해 보세요.</div>`}</div>
+          </article>
+          <div><article class="panel review-panel"><div class="review-top"><span>✦ &nbsp;오늘의 복습</span><span class="review-count">${due ? "지금 시작해 보세요" : "오늘은 모두 완료했어요"}</span></div>
+            <div class="review-card"><div class="review-big">${due}<span style="font-size:13px;font-weight:500;letter-spacing:0"> 문제</span></div><div class="review-copy">잊기 전에 한 번 더!<br>짧은 복습이 오래가는 실력을 만들어요.</div><div class="review-progress"><span style="width:${questions.length ? Math.max(10, Math.round((questions.length - due) / questions.length * 100)) : 0}%"></span></div><button class="review-start" data-view="review" ${due ? "" : "disabled"}>복습 시작하기&nbsp; →</button></div>
+            <div class="tip-card"><div class="tip-title"><span>✧</span> 기억을 돕는 작은 팁</div><p>정답을 보기 전, 먼저 스스로 답을 떠올려 보세요. 기억을 꺼내는 연습이 학습 효과를 높여줍니다.</p></div>
+          </article>
+          <article class="panel"><div class="panel-head"><div><div class="panel-title">다가오는 복습</div><div class="panel-subtitle">복습 간격을 조금씩 늘려 보세요</div></div><button class="text-button" data-view="review">일정 보기 →</button></div>
+            <div class="schedule-list">${renderUpcoming()}</div>
+          </article>
+        </section>`;
+    }
+    function renderUpcoming() {
+      const upcoming = [...questions].sort((a, b) => a.nextReview.localeCompare(b.nextReview)).slice(0, 4);
+      if (!upcoming.length) return `<div class="empty-state">등록된 복습 일정이 없어요.</div>`;
+      return upcoming.map((item) => {
+        const isToday = item.nextReview <= day(0);
+        const label = isToday ? "오늘" : item.nextReview === day(1) ? "내일" : prettyDate(item.nextReview);
+        return `<div class="schedule-row"><div class="schedule-date"><strong>${label}</strong>${prettyDate(item.nextReview, { weekday: "short" })}</div><div class="schedule-question">${escapeHtml(item.question)}<div class="schedule-subject">${escapeHtml(item.subject)} · ${escapeHtml(item.chapter || "단원 미지정")}</div></div></div>`;
+      }).join("");
+    }
+    function renderNotes() {
+      const subjects = ["전체 과목", ...new Set(questions.map((item) => item.subject))];
+      const filtered = questions.filter((item) => (subjectFilter === "전체 과목" || item.subject === subjectFilter) && `${item.question} ${item.answer} ${item.chapter} ${item.subject}`.toLowerCase().includes(searchTerm.toLowerCase()));
+      root.innerHTML = `<section class="section-heading"><div><div class="eyebrow">나의 기록</div><h1>내 오답노트</h1><p style="margin:7px 0 0;color:#85867e;font-size:11px">다시 마주할수록, 실수는 실력이 됩니다.</p></div><div style="font-size:11px;color:#8f9189">${questions.length}개 문제</div></section>
+        <div class="list-toolbar"><div class="search-wrap"><span>⌕</span><input id="note-search" class="search-input" type="search" placeholder="문제, 정답, 단원 검색" value="${escapeHtml(searchTerm)}" aria-label="오답 검색"></div><select id="subject-filter" class="select-input" aria-label="과목 선택">${subjects.map((subject) => `<option ${subject === subjectFilter ? "selected" : ""}>${escapeHtml(subject)}</option>`).join("")}</select></div>
+        <article class="panel"><div class="panel-head"><div><div class="panel-title">저장한 문제</div><div class="panel-subtitle">정답을 떠올린 뒤 화살표를 눌러 복습하세요</div></div></div><div class="collection-list">${filtered.length ? filtered.map((item) => questionRow(item, true)).join("") : `<div class="empty-state"><strong>${questions.length ? "검색 결과가 없어요" : "첫 오답을 기록해 보세요"}</strong>${questions.length ? "검색어나 과목 필터를 바꿔 다시 찾아보세요." : "문제와 정답, 기억하고 싶은 내용을 함께 저장할 수 있어요."}</div>`}</div></article>`;
+      document.getElementById("note-search").addEventListener("input", (event) => { searchTerm = event.target.value; renderNotes(); document.getElementById("note-search").focus(); document.getElementById("note-search").setSelectionRange(searchTerm.length, searchTerm.length); });
+      document.getElementById("subject-filter").addEventListener("change", (event) => { subjectFilter = event.target.value; renderNotes(); });
+    }
+    function renderReview() {
+      const sorted = [...questions].sort((a, b) => a.nextReview.localeCompare(b.nextReview));
+      const scheduled = sorted.filter((item) => item.nextReview > day(0));
+      root.innerHTML = `<section class="section-heading"><div><div class="eyebrow">반복할수록 선명하게</div><h1>복습하기</h1><p style="margin:7px 0 0;color:#85867e;font-size:11px">기억이 희미해지기 전에 다시 꺼내 보세요.</p></div><button class="primary-button" data-action="start-review" ${dueQuestions().length ? "" : "disabled"}>오늘 복습 시작&nbsp; →</button></section>
+        <section class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:18px"><article class="stat-card"><div class="stat-head"><span>오늘 복습할 문제</span><span class="stat-icon">◷</span></div><div class="stat-value">${dueQuestions().length}<small>문제</small></div></article><article class="stat-card"><div class="stat-head"><span>예정된 복습</span><span class="stat-icon">▦</span></div><div class="stat-value">${scheduled.length}<small>문제</small></div></article><article class="stat-card"><div class="stat-head"><span>전체 오답</span><span class="stat-icon">▤</span></div><div class="stat-value">${questions.length}<small>문제</small></div></article></section>
+        <article class="panel"><div class="panel-head"><div><div class="panel-title">복습 일정</div><div class="panel-subtitle">정답 여부에 따라 다음 복습 날짜가 조정돼요</div></div></div><div class="collection-list">${sorted.length ? sorted.map((item) => `<div class="question-row"><div class="question-info"><div class="question-meta"><span class="tag ${item.nextReview <= day(0) ? "orange" : ""}">${item.nextReview <= day(0) ? "복습할 때" : prettyDate(item.nextReview)}</span><span class="tag">${escapeHtml(item.subject)}</span></div><div class="question-text">${escapeHtml(item.question)}</div></div><button class="row-arrow" data-action="review-single" data-id="${escapeHtml(item.id)}" aria-label="문제 복습">›</button></div>`).join("") : `<div class="empty-state"><strong>복습할 오답이 아직 없어요</strong>문제를 기록하면 나만의 복습 일정이 만들어져요.</div>`}</div></article>`;
+    }
+    function render() {
+      renderSidebar();
+      document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === currentView));
+      document.getElementById("breadcrumb-current").textContent = ({ home: "대시보드", notes: "내 오답노트", review: "복습하기" })[currentView];
+      if (currentView === "home") renderHome();
+      if (currentView === "notes") renderNotes();
+      if (currentView === "review") renderReview();
+    }
+    function openQuestionForm() {
+      modalRoot.innerHTML = `<div class="modal-backdrop" data-action="backdrop-close"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="form-title"><div class="modal-head"><div><div class="modal-title" id="form-title">새 오답 기록하기</div><div class="modal-hint">틀린 이유까지 적어두면 다음엔 꼭 맞힐 수 있어요.</div></div><button class="close-button" data-action="close-modal" aria-label="닫기">×</button></div>
+        <form class="form" id="question-form"><div class="form-row"><div class="form-field"><label for="subject">과목 <span style="color:#e98553">*</span></label><select class="form-control" id="subject" name="subject" required>${SUBJECTS.map((subject) => `<option>${subject}</option>`).join("")}</select></div><div class="form-field"><label for="chapter">단원</label><input class="form-control" id="chapter" name="chapter" placeholder="예: 조선 후기"></div></div>
+        <div class="form-field"><label for="question">문제 <span style="color:#e98553">*</span></label><textarea class="form-control" id="question" name="question" placeholder="틀린 문제를 적어주세요" required></textarea></div>
+        <div class="form-field"><label for="answer">정답 <span style="color:#e98553">*</span></label><textarea class="form-control" id="answer" name="answer" placeholder="정답 또는 핵심 개념을 적어주세요" required></textarea></div>
+        <div class="form-field"><label for="explanation">나만의 해설 <span style="color:#999">(선택)</span></label><textarea class="form-control" id="explanation" name="explanation" placeholder="왜 틀렸는지, 기억할 점을 적어보세요"></textarea></div>
+        <div class="form-actions"><button type="button" class="secondary-button" data-action="close-modal">취소</button><button type="submit" class="primary-button">오답 저장하기</button></div></form></section></div>`;
+      document.getElementById("question").focus();
+    }
+    function openReview(items) {
+      reviewQueue = items;
+      reviewIndex = 0;
+      answerVisible = false;
+      renderReviewModal();
+    }
+    function renderReviewModal() {
+      if (reviewIndex >= reviewQueue.length) {
+        modalRoot.innerHTML = `<div class="modal-backdrop"><section class="modal review-modal" role="dialog" aria-modal="true"><div class="review-complete"><div class="complete-icon">✓</div><h2>오늘 복습 완료!</h2><p>${reviewQueue.length}개의 문제를 다시 살펴봤어요. 작은 반복이 실력이 돼요.</p><button class="primary-button" data-action="finish-review">계속하기</button></div></section></div>`;
+        return;
+      }
+      const item = reviewQueue[reviewIndex];
+      modalRoot.innerHTML = `<div class="modal-backdrop"><section class="modal review-modal" role="dialog" aria-modal="true" aria-labelledby="review-question"><div class="review-session-top"><span class="review-session-label">✦ &nbsp;오늘의 복습 · ${escapeHtml(item.subject)}</span><span class="review-session-count">${reviewIndex + 1} / ${reviewQueue.length}</span></div><div class="review-session-body"><div class="tag">${escapeHtml(item.chapter || "오답 복습")}</div><div class="review-question" id="review-question">${escapeHtml(item.question)}</div>
+        ${answerVisible ? `<div class="answer-box"><div class="answer-label">정답</div><div class="answer-text">${escapeHtml(item.answer)}</div>${item.explanation ? `<div class="explanation"><strong>나만의 해설</strong><br>${escapeHtml(item.explanation)}</div>` : ""}</div><div class="review-actions"><button class="again-button" data-action="grade" data-correct="false">아직 헷갈려요</button><button class="got-it-button" data-action="grade" data-correct="true">알겠어요!</button></div>` : `<button class="primary-button" style="width:100%" data-action="show-answer">정답 확인하기&nbsp; ↓</button>`}
+      </div></section></div>`;
+    }
+    function gradeQuestion(correct) {
+      const question = questions.find((item) => item.id === reviewQueue[reviewIndex].id);
+      if (question) {
+        const previous = { reviewed: question.reviewed, correct: question.correct, nextReview: question.nextReview, lastReviewedAt: question.lastReviewedAt, reviewDates: question.reviewDates, intervalLevel: question.intervalLevel };
+        question.reviewed += 1;
+        question.lastReviewedAt = day(0);
+        question.reviewDates = [...(question.reviewDates || []), day(0)];
+        if (correct) {
+          question.correct += 1;
+          const intervals = [1, 3, 7, 14, 30];
+          question.intervalLevel = Math.min((question.intervalLevel || 0) + 1, intervals.length);
+          question.nextReview = day(intervals[question.intervalLevel - 1]);
+        } else {
+          question.intervalLevel = 0;
+          question.nextReview = day(1);
+        }
+        if (!saveQuestions()) {
+          Object.assign(question, previous);
+          render();
+          renderReviewModal();
+          return;
+        }
+      }
+      reviewIndex += 1;
+      answerVisible = false;
+      renderReviewModal();
+    }
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-view], [data-action]");
+      if (!button) return;
+      if (button.dataset.view) {
+        currentView = button.dataset.view;
+        render();
+      }
+      const action = button.dataset.action;
+      if (action === "close-modal") modalRoot.innerHTML = "";
+      if (action === "backdrop-close" && event.target === button) modalRoot.innerHTML = "";
+      if (action === "show-answer") { answerVisible = true; renderReviewModal(); }
+      if (action === "grade") gradeQuestion(button.dataset.correct === "true");
+      if (action === "finish-review") { modalRoot.innerHTML = ""; currentView = "home"; render(); showToast("복습 기록을 저장했어요."); }
+      if (action === "start-review") openReview(dueQuestions());
+      if (action === "review-single") {
+        const item = questions.find((question) => question.id === button.dataset.id);
+        if (item) openReview([item]);
+      }
+    });
+    document.getElementById("add-open").addEventListener("click", openQuestionForm);
+    document.addEventListener("submit", (event) => {
+      if (event.target.id !== "question-form") return;
+      event.preventDefault();
+      const form = new FormData(event.target);
+      const question = {
+        id: `q-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        subject: document.getElementById("subject").value,
+        chapter: String(form.get("chapter") || "").trim(),
+        question: String(form.get("question") || "").trim(),
+        answer: String(form.get("answer") || "").trim(),
+        explanation: String(form.get("explanation") || "").trim(),
+        createdAt: day(0),
+        nextReview: day(0),
+        reviewed: 0,
+        correct: 0
+      };
+      if (!question.question || !question.answer) return;
+      questions.unshift(question);
+      if (!saveQuestions()) {
+        questions.shift();
+        return;
+      }
+      modalRoot.innerHTML = "";
+      render();
+      showToast("오답을 기록했어요. 오늘 복습 목록에 추가됐어요.");
+    });
+    render();
+  </script>
+</body>
+</html>
